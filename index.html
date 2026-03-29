@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sofía — Canvas de Propuesta de Valor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal-dark: #085041;
+    --teal-mid: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-soft: #9FE1CB;
+    --purple-dark: #3C3489;
+    --purple-mid: #7F77DD;
+    --purple-light: #EEEDFE;
+    --amber-mid: #EF9F27;
+    --amber-light: #FAEEDA;
+    --coral-mid: #D85A30;
+    --coral-light: #FAECE7;
+    --gray-dark: #2C2C2A;
+    --gray-mid: #5F5E5A;
+    --gray-light: #F1EFE8;
+    --white: #ffffff;
+    --ink: #1a1a18;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f8f6f0;
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--teal-dark);
+    padding: 40px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 200px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(29,158,117,0.2);
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal-soft);
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    color: white;
+    line-height: 1.1;
+    position: relative;
+    z-index: 1;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--teal-soft);
+  }
+  .header-sub {
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.65);
+    max-width: 500px;
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Tab switcher */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 48px;
+    background: var(--teal-dark);
+    position: relative;
+    z-index: 1;
+  }
+  .tab {
+    padding: 14px 28px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .tab:hover { color: rgba(255,255,255,0.8); }
+  .tab.active {
+    color: white;
+    border-bottom-color: var(--teal-soft);
+  }
+
+  /* Main content */
+  .content {
+    padding: 40px 48px 60px;
+    max-width: 1100px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Section title */
+  .section-intro {
+    margin-bottom: 36px;
+  }
+  .section-intro h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--teal-dark);
+    margin-bottom: 8px;
+  }
+  .section-intro p {
+    font-size: 14px;
+    color: var(--gray-mid);
+    font-weight: 300;
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* Canvas grid */
+  .canvas-grid {
+    display: grid;
+    gap: 20px;
+  }
+
+  .canvas-grid.two-col {
+    grid-template-columns: 1fr 1fr;
+  }
+  .canvas-grid.three-col {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .canvas-grid.full {
+    grid-template-columns: 1fr;
+  }
+
+  /* Cards */
+  .card {
+    background: white;
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .card-label.teal { color: var(--teal-dark); }
+  .card-label.teal::before { background: var(--teal-mid); }
+
+  .card-label.purple { color: var(--purple-dark); }
+  .card-label.purple::before { background: var(--purple-mid); }
+
+  .card-label.amber { color: #633806; }
+  .card-label.amber::before { background: var(--amber-mid); }
+
+  .card-label.coral { color: #4A1B0C; }
+  .card-label.coral::before { background: var(--coral-mid); }
+
+  .card-label.gray { color: var(--gray-mid); }
+  .card-label.gray::before { background: var(--gray-mid); }
+
+  .card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 19px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+
+  .card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card ul li {
+    font-size: 13.5px;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--gray-dark);
+    padding-left: 16px;
+    position: relative;
+  }
+  .card ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--teal-mid);
+    font-weight: 400;
+  }
+
+  /* Accent cards */
+  .card.teal-bg {
+    background: var(--teal-dark);
+    border-color: transparent;
+  }
+  .card.teal-bg .card-label { color: var(--teal-soft); }
+  .card.teal-bg .card-label::before { background: var(--teal-soft); }
+  .card.teal-bg h3 { color: white; }
+  .card.teal-bg ul li { color: rgba(255,255,255,0.8); }
+  .card.teal-bg ul li::before { color: var(--teal-soft); }
+
+  .card.purple-bg {
+    background: var(--purple-dark);
+    border-color: transparent;
+  }
+  .card.purple-bg .card-label { color: #AFA9EC; }
+  .card.purple-bg .card-label::before { background: #AFA9EC; }
+  .card.purple-bg h3 { color: white; }
+  .card.purple-bg ul li { color: rgba(255,255,255,0.8); }
+  .card.purple-bg ul li::before { color: #AFA9EC; }
+
+  .card.amber-bg {
+    background: var(--amber-light);
+    border-color: rgba(239,159,39,0.2);
+  }
+  .card.amber-bg h3 { color: #412402; }
+
+  .card.teal-light-bg {
+    background: var(--teal-light);
+    border-color: rgba(29,158,117,0.2);
+  }
+  .card.teal-light-bg h3 { color: var(--teal-dark); }
+
+  /* Big stat */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px 24px 20px;
+    border: 1px solid rgba(0,0,0,0.06);
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 34px;
+    color: var(--teal-dark);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--gray-mid);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* Quote block -->
+  .quote-block {
+    background: white;
+    border-left: 3px solid var(--teal-mid);
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--gray-mid);
+    line-height: 1.7;
+  }
+  .quote-block strong {
+    display: block;
+    margin-top: 10px;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--teal-mid);
+    font-weight: 500;
+  }
+
+  /* Roadmap strip */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.06);
+    margin-top: 20px;
+  }
+  .roadmap-step {
+    padding: 24px 22px;
+    border-right: 1px solid rgba(0,0,0,0.06);
+    position: relative;
+  }
+  .roadmap-step:last-child { border-right: none; }
+  .roadmap-step::after {
+    content: '→';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-mid);
+    font-size: 16px;
+    z-index: 1;
+  }
+  .roadmap-step:last-child::after { display: none; }
+  .roadmap-phase {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal-mid);
+    margin-bottom: 8px;
+  }
+  .roadmap-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .roadmap-desc {
+    font-size: 12px;
+    color: var(--gray-mid);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* CTA footer */
+  .cta-section {
+    margin-top: 36px;
+    background: var(--teal-dark);
+    border-radius: 14px;
+    padding: 32px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .cta-text h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: white;
+    margin-bottom: 8px;
+  }
+  .cta-text p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 400px;
+  }
+  .cta-contact {
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .cta-contact .name {
+    font-size: 14px;
+    font-weight: 500;
+    color: white;
+  }
+  .cta-contact .role {
+    font-size: 12px;
+    color: var(--teal-soft);
+    margin-top: 4px;
+  }
+
+  /* Pill tags */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 99px;
+    letter-spacing: 0.03em;
+  }
+  .tag.teal { background: var(--teal-light); color: var(--teal-dark); }
+  .tag.purple { background: var(--purple-light); color: var(--purple-dark); }
+  .tag.amber { background: var(--amber-light); color: #633806; }
+  .tag.coral { background: var(--coral-light); color: #4A1B0C; }
+
+  /* Print note */
+  .print-note {
+    text-align: center;
+    padding: 16px;
+    font-size: 11px;
+    color: var(--gray-mid);
+    border-top: 1px solid rgba(0,0,0,0.06);
+    background: var(--gray-light);
+  }
+
+  @media print {
+    .tabs, .print-note { display: none; }
+    .panel { display: block !important; page-break-after: always; }
+    body { background: white; }
+    .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Propuesta de valor · 2025</div>
+  <h1><em>Sofía</em> — Asistente de triage<br>con inteligencia artificial</h1>
+  <div class="header-sub">El primer asistente médico que estructura, documenta y genera trazabilidad en la consulta primaria. Diseñado para el sistema sanitario argentino y latinoamericano.</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('inversor')">Para inversores</div>
+  <div class="tab" onclick="switchTab('cliente')">Para clientes piloto</div>
+</div>
+
+<!-- ====== PANEL INVERSOR ====== -->
+<div class="panel active" id="panel-inversor">
+<div class="content">
+
+  <div class="section-intro">
+    <h2>El sistema de salud tiene un problema de datos clínicos no estructurados.</h2>
+    <p>Millones de consultas diarias en toda Latinoamérica se documentan de forma caótica o directamente no se documentan. Sofía convierte esa consulta en datos estructurados, trazables y accionables — sin cambiar el flujo del médico.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-num">~40%</div>
+      <div class="stat-label">del tiempo del médico se pierde en documentación no clínica</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">USD 106B</div>
+      <div class="stat-label">mercado global de IA conversacional en salud para 2033</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">0</div>
+      <div class="stat-label">soluciones adaptadas al ecosistema de obras sociales / PAMI en Argentina</div>
+    </div>
+  </div>
+
+  <div class="canvas-grid two-col">
+
+    <div class="card teal-bg">
+      <div class="card-label teal">Problema que resuelve</div>
+      <h3>El triage se pierde.<br>La consulta no deja rastro.</h3>
+      <ul>
+        <li>El médico dedica hasta 40% de la consulta a documentar, no a curar</li>
+        <li>No hay trazabilidad entre triages, consultas y derivaciones</li>
+        <li>Los sanatorios no tienen datos estructurados para mejorar su gestión</li>
+        <li>La guardia y la consulta primaria operan como silos sin memoria</li>
+      </ul>
+    </div>
+
+    <div class="card purple-bg">
+      <div class="card-label purple">Solución diferenciada</div>
+      <h3>IA que asiste,<br>no que reemplaza.</h3>
+      <ul>
+        <li>Sofía escucha, estructura y sugiere — el médico aprueba con un click</li>
+        <li>Genera automáticamente la HCE, el resumen y el insight del triage</li>
+        <li>Cada consulta alimenta un historial trazable por paciente y por sede</li>
+        <li>Arquitectura multiagente escalable: de Sofía a sistema operativo hospitalario</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label teal">Mercado objetivo</div>
+      <h3>Empezamos donde el problema duele más.</h3>
+      <ul>
+        <li><strong>Corto plazo:</strong> clínicas y sanatorios privados del NOA y NEA — alta demanda, poca oferta tecnológica</li>
+        <li><strong>Medio plazo:</strong> expansión a sanatorios de CABA, Córdoba y Rosario</li>
+        <li><strong>Largo plazo:</strong> Chile, Uruguay, Paraguay — sistemas similares de obras sociales</li>
+        <li>TAM Argentina: ~4.500 establecimientos privados de salud</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label amber">Modelo de negocio</div>
+      <h3>SaaS recurrente.<br>Upsell natural por módulos.</h3>
+      <ul>
+        <li><strong>Sofía:</strong> USD 100–300 / mes por sede médica</li>
+        <li><strong>Tótem Vega:</strong> USD 200–400 / mes por dispositivo (fase 2)</li>
+        <li>Cada agente adicional (Clara, Hermes, Atlas) es un tier de suscripción</li>
+        <li>Setup fee + integración HIS para clientes enterprise</li>
+      </ul>
+    </div>
+
+    <div class="card teal-light-bg">
+      <div class="card-label teal">Ventaja competitiva</div>
+      <h3>Adaptado al ecosistema sanitario argentino.</h3>
+      <ul>
+        <li>Nomencladores de obras sociales, PAMI, IOSFA integrados</li>
+        <li>Cumplimiento Ley 25.326 desde el diseño (privacy by design)</li>
+        <li>Español médico local — no traducido de soluciones anglosajonas</li>
+        <li>Diseño de producto liderado por alguien con contacto real con el sector</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label purple">Tracción actual</div>
+      <h3>Validación temprana con actores reales.</h3>
+      <ul>
+        <li>Conversaciones activas con médicos y equipos de sanatorios</li>
+        <li>Arquitectura técnica definida y stack seleccionado</li>
+        <li>Equipo: product designer con visión clínica + dev de confianza</li>
+        <li>MVP estimado: 3–4 meses con inversión seed</li>
+      </ul>
+      <div class="tags">
+        <span class="tag teal">Pre-seed</span>
+        <span class="tag purple">HealthTech</span>
+        <span class="tag amber">LATAM</span>
+        <span class="tag coral">SaaS</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="roadmap">
+    <div class="roadmap-step">
+      <div class="roadmap-phase">Fase 1 · 0–6 meses</div>
+      <div class="roadmap-title">MVP Sofía</div>
+      <div class="roadmap-desc">Piloto pago en 2–3 sanatorios. Validar flujo clínico y NPS médico. Primeros ingresos recurrentes.</div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-phase">Fase 2 · 6–14 meses</div>
+      <div class="roadmap-title">Plataforma + Tótem</div>
+      <div class="roadmap-desc">Agregar Clara y Vega (tótem). Expansión a 10–20 clientes. Series A o aceleradora.</div>
+    </div>
+    <div class="roadmap-step">
+      <div class="roadmap-phase">Fase 3 · 14+ meses</div>
+      <div class="roadmap-title">Sistema operativo hospitalario</div>
+      <div class="roadmap-desc">5 agentes activos. Expansión LATAM. Analytics como producto independiente.</div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <div class="cta-text">
+      <h3>Buscamos el primer capital para construir el MVP.</h3>
+      <p>Ticket seed para 6 meses de runway: desarrollo del MVP, piloto con 3 sanatorios y primeros ingresos recurrentes. Abiertos a aceleradoras de HealthTech y ángeles con experiencia en salud o SaaS B2B.</p>
+    </div>
+    <div class="cta-contact">
+      <div class="name">Sofía — HealthTech</div>
+      <div class="role">Resistencia, Chaco · Argentina</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ====== PANEL CLIENTE ====== -->
+<div class="panel" id="panel-cliente">
+<div class="content">
+
+  <div class="section-intro">
+    <h2>Su médico consulta más. Documenta menos. Cada consulta deja trazabilidad real.</h2>
+    <p>Sofía es un asistente de IA que trabaja junto al médico durante el triage y la consulta — sin cambiar su flujo de trabajo. Escucha, estructura y sugiere. El médico decide.</p>
+  </div>
+
+  <div class="quote-block">
+    "El médico no debería perder 15 minutos de cada hora escribiendo lo que ya dijo en voz alta."
+    <strong>— Problema real identificado en conversaciones con equipos de guardia y consulta primaria</strong>
+  </div>
+
+  <div class="canvas-grid three-col">
+
+    <div class="card">
+      <div class="card-label teal">Problema 1</div>
+      <h3>Documentación lenta y desordenada</h3>
+      <ul>
+        <li>El médico completa formularios mientras atiende</li>
+        <li>Las notas se pierden o quedan incompletas</li>
+        <li>Cada médico documenta de forma diferente</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label amber">Problema 2</div>
+      <h3>Sin trazabilidad entre consultas</h3>
+      <ul>
+        <li>No hay historial estructurado del paciente entre visitas</li>
+        <li>Guardia y consultorio no comparten información</li>
+        <li>Derivaciones sin contexto clínico previo</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label coral">Problema 3</div>
+      <h3>Gestión sin datos para decidir</h3>
+      <ul>
+        <li>No saben cuánto tiempo dura cada triage</li>
+        <li>No pueden medir carga de trabajo real por turno</li>
+        <li>Sin métricas para negociar con obras sociales</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="canvas-grid two-col" style="margin-top: 20px;">
+
+    <div class="card teal-bg">
+      <div class="card-label teal">Qué hace Sofía</div>
+      <h3>Asiste al médico en tiempo real — sin interrumpirlo.</h3>
+      <ul>
+        <li>Escucha la consulta y sugiere estructura del triage</li>
+        <li>Genera automáticamente el resumen clínico</li>
+        <li>El médico aprueba, edita o rechaza cada sugerencia</li>
+        <li>Crea trazabilidad automática por paciente y por turno</li>
+        <li>Genera insights sobre patrones de consulta por semana / mes</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label teal">Qué NO hace Sofía</div>
+      <h3>La decisión clínica siempre es del médico.</h3>
+      <ul>
+        <li>No diagnostica ni prescribe — sugiere, el médico decide</li>
+        <li>No almacena datos sin consentimiento del paciente</li>
+        <li>No reemplaza el sistema de gestión actual — se integra</li>
+        <li>No requiere cambiar el flujo de consulta del médico</li>
+      </ul>
+    </div>
+
+    <div class="card amber-bg">
+      <div class="card-label amber">Lo que gana el sanatorio</div>
+      <h3>Tiempo, trazabilidad y datos para crecer.</h3>
+      <ul>
+        <li>Reducción estimada del 30–40% del tiempo de documentación</li>
+        <li>Historial estructurado de cada paciente desde el día 1</li>
+        <li>Dashboard de métricas de consulta para la dirección médica</li>
+        <li>Base para negociar mejores condiciones con obras sociales</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-label purple">Cómo se implementa</div>
+      <h3>Piloto de 90 días, sin compromiso de largo plazo.</h3>
+      <ul>
+        <li>Integración con su sistema actual (HIS) en 1–2 semanas</li>
+        <li>Capacitación al equipo médico en 2 sesiones</li>
+        <li>Soporte directo durante todo el piloto</li>
+        <li>Métricas de resultado al final del piloto para evaluar continuidad</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="canvas-grid full" style="margin-top: 20px;">
+    <div class="card teal-light-bg">
+      <div class="card-label teal">Seguridad y regulación</div>
+      <h3>Diseñado desde el primer día para cumplir con la Ley 25.326 y la normativa de datos clínicos.</h3>
+      <ul style="flex-direction: row; flex-wrap: wrap; gap: 12px;">
+        <li style="min-width: 220px;">Datos cifrados en reposo y en tránsito</li>
+        <li style="min-width: 220px;">Audit log de cada acceso a datos clínicos</li>
+        <li style="min-width: 220px;">Roles diferenciados: médico, enfermería, admin</li>
+        <li style="min-width: 220px;">Consentimiento explícito del paciente documentado</li>
+        <li style="min-width: 220px;">Servidores en región LATAM (Brasil / Argentina)</li>
+        <li style="min-width: 220px;">Sin uso de datos clínicos para entrenamiento de IA</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <div class="cta-text">
+      <h3>Buscamos 2–3 sanatorios o clínicas para el piloto fundador.</h3>
+      <p>Los clientes piloto tienen acceso sin costo durante los primeros 90 días, participan en la co-construcción del producto, y obtienen condiciones preferenciales permanentes. A cambio, necesitamos acceso real al flujo de consulta y feedback semanal del equipo médico.</p>
+    </div>
+    <div class="cta-contact">
+      <div class="name">Piloto fundador · 90 días</div>
+      <div class="role">Sin costo · Co-diseño del producto</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="print-note">Sofía HealthTech · Resistencia, Chaco, Argentina · Canvas de Propuesta de Valor 2025</div>
+
+<script>
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById(`panel-${tab}`).classList.add('active');
+}
+</script>
+</body>
+</html>
